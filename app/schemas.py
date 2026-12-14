@@ -84,3 +84,10 @@ class ApplicationRead(ORMModel):
 
 class ApplicationStatusUpdate(BaseModel):
     status: ApplicationStatus
+
+
+class CvLinkRead(BaseModel):
+    application_id: int
+    url: str
+    expires_at: datetime
+    valid_minutes: int

@@ -1,10 +1,9 @@
-import os
 import re
 import uuid
 from datetime import date
-from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -15,6 +14,7 @@ from app.schemas import (
     ApplicationRead,
     ApplicationStatus,
     ApplicationStatusUpdate,
+    CvLinkRead,
     CompanyCreate,
     CompanyRead,
     CompanyUpdate,
@@ -23,6 +23,7 @@ from app.schemas import (
     JobRead,
     JobUpdate,
 )
+from app.storage import CvLinkUnavailable, CvStorage, get_cv_storage, sas_max_minutes
 
 router = APIRouter(prefix="/api/v1")
 MAX_CV_SIZE = 2 * 1024 * 1024
@@ -150,6 +151,7 @@ async def apply_to_job(
     email: str = Form(min_length=3, max_length=320),
     cv: UploadFile = File(),
     db: Session = Depends(get_db),
+    storage: CvStorage = Depends(get_cv_storage),
 ):
     job = db.get(Job, job_id)
     if job is None:
@@ -176,11 +178,8 @@ async def apply_to_job(
     if not contents.startswith(b"%PDF-"):
         raise HTTPException(status_code=400, detail="Isi file bukan PDF yang valid")
 
-    storage_dir = Path(os.getenv("CV_STORAGE_PATH", "./data/cv"))
-    storage_dir.mkdir(parents=True, exist_ok=True)
     stored_name = f"{uuid.uuid4().hex}.pdf"
-    stored_path = storage_dir / stored_name
-    stored_path.write_bytes(contents)
+    await run_in_threadpool(storage.save, stored_name, contents)
     try:
         if applicant is None:
             applicant = Applicant(name=name.strip(), email=normalized_email)
@@ -198,11 +197,11 @@ async def apply_to_job(
         return application
     except IntegrityError as exc:
         db.rollback()
-        stored_path.unlink(missing_ok=True)
+        await run_in_threadpool(storage.delete, stored_name)
         raise HTTPException(status_code=409, detail="Pelamar sudah melamar lowongan ini") from exc
     except Exception:
         db.rollback()
-        stored_path.unlink(missing_ok=True)
+        await run_in_threadpool(storage.delete, stored_name)
         raise
 
 
@@ -213,6 +212,38 @@ def list_applications(job_id: int, db: Session = Depends(get_db)):
     return db.scalars(
         select(Application).where(Application.job_id == job_id).order_by(Application.id)
     ).all()
+
+
+@router.get("/applications/{application_id}/cv-url", response_model=CvLinkRead)
+def get_cv_download_url(
+    application_id: int,
+    minutes: int | None = Query(
+        default=None,
+        ge=1,
+        description="Masa berlaku SAS URL dalam menit; default dan maksimum mengikuti CV_SAS_MINUTES (15).",
+    ),
+    db: Session = Depends(get_db),
+    storage: CvStorage = Depends(get_cv_storage),
+):
+    application = db.get(Application, application_id)
+    if application is None:
+        raise HTTPException(status_code=404, detail="Lamaran tidak ditemukan")
+    max_minutes = sas_max_minutes()
+    if minutes is not None and minutes > max_minutes:
+        raise HTTPException(
+            status_code=422, detail=f"Masa berlaku SAS maksimal {max_minutes} menit"
+        )
+    valid_minutes = minutes or max_minutes
+    try:
+        link = storage.signed_url(application.cv_path, valid_minutes)
+    except CvLinkUnavailable as exc:
+        raise HTTPException(status_code=501, detail=str(exc)) from exc
+    return CvLinkRead(
+        application_id=application.id,
+        url=link.url,
+        expires_at=link.expires_at,
+        valid_minutes=valid_minutes,
+    )
 
 
 @router.patch("/applications/{application_id}/status", response_model=ApplicationRead)

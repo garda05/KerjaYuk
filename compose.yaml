@@ -27,6 +27,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-kerjayuk}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
       CV_STORAGE_PATH: /data/cv
+      # Kosong = CV di volume lokal; terisi = CV di Azure Blob privat + SAS URL.
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-}
+      AZURE_STORAGE_CV_CONTAINER: ${AZURE_STORAGE_CV_CONTAINER:-cv-pelamar}
+      CV_SAS_MINUTES: ${CV_SAS_MINUTES:-15}
     volumes:
       - cv_data_volume:/data/cv
     depends_on:

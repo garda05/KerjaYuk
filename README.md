@@ -73,6 +73,7 @@ Semua endpoint API berada di prefix `/api/v1`, kecuali health check.
 | `POST` | `/api/v1/jobs/{job_id}/applications` | Kirim lamaran multipart (`name`, `email`, `cv`) |
 | `GET` | `/api/v1/jobs/{job_id}/applications` | Daftar lamaran untuk lowongan |
 | `PATCH` | `/api/v1/applications/{application_id}/status` | Ubah status lamaran |
+| `GET` | `/api/v1/applications/{application_id}/cv-url` | SAS URL read-only untuk mengunduh CV dari Azure Blob (`?minutes=1..15`) |
 
 Pencarian lowongan menerima `q`, `location`, `employment_type`, dan `include_expired`. Nilai tipe kerja: `MAGANG`, `PARUH_WAKTU`, `PENUH_WAKTU`. Lihat skema penuh di `/docs`.
 
