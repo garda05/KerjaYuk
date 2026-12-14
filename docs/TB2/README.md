@@ -2,7 +2,9 @@
 
 Aplikasi lowongan magang dan kerja paruh waktu ini menggunakan FastAPI dan PostgreSQL. Kelompok K09 menjalankan versi IaaS di Azure VM dan versi PaaS di App Service. Semua resource tugas berada di `rg-k09-kerjayuk`, region `indonesiacentral`.
 
-**Untuk anggota kelompok** — Pilih panduan sesuai peran. Untuk membaca hasil uji, langsung buka [indeks bukti](bukti/README.md). Semua bukti bisa dibaca saat VM dan database mati.
+**Naufal, Pasya, dan Brilliant** dapat menyalin [satu prompt untuk Codex](otomatis/PROMPT.txt) dari laptop masing-masing. [Panduan otomatis](otomatis/README.md) menjelaskan pemeriksaan, tag yang ditambahkan, dan PR pribadi.
+
+Untuk mengerjakan secara manual, pilih panduan sesuai peran. [Indeks bukti](bukti/README.md) bisa dibaca saat VM dan database mati.
 
 | Anggota | Bagian | Mulai dari sini |
 | --- | --- | --- |
