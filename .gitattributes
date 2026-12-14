@@ -1,0 +1,2 @@
+# Skrip shell dijalankan di Linux/Git Bash: selalu LF agar tidak gagal dengan $'\r'.
+*.sh text eol=lf

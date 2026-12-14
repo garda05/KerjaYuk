@@ -36,6 +36,8 @@ def client(tmp_path, monkeypatch) -> Generator[TestClient, None, None]:
         with engine.begin() as connection:
             connection.execute(text("DELETE FROM alembic_version"))
     monkeypatch.setenv("CV_STORAGE_PATH", str(tmp_path / "cv"))
+    monkeypatch.delenv("AZURE_STORAGE_CONNECTION_STRING", raising=False)
+    monkeypatch.delenv("CV_SAS_MINUTES", raising=False)
 
     def override_get_db():
         with TestingSession() as session:

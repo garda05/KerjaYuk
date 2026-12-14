@@ -134,6 +134,21 @@ Aturan validasi:
 
 File CV disimpan menggunakan nama unik berbasis UUID. Lokasi penyimpanan dapat diatur melalui environment variable `CV_STORAGE_PATH`.
 
+### Penyimpanan CV di Azure Blob Storage (tantangan Azure K09)
+
+Jika `AZURE_STORAGE_CONNECTION_STRING` terisi, CV diunggah ke container privat `AZURE_STORAGE_CV_CONTAINER` (default `cv-pelamar`, karena nama container Azure minimal 3 karakter) dengan content type `application/pdf`. Jika kosong, CV tetap disimpan di `CV_STORAGE_PATH`. Di App Service, ketiga nilai diisi lewat **Environment variables → App settings**. Connection string tidak boleh masuk repository.
+
+`GET /api/v1/applications/{application_id}/cv-url` mengembalikan SAS URL khusus blob tersebut. URL ini hanya mengizinkan baca (`sp=r`) lewat HTTPS dan berlaku `CV_SAS_MINUTES` menit (default 15). Parameter `minutes` dapat memperpendek masa berlaku, misalnya `?minutes=1` untuk menguji kedaluwarsa, tetapi tidak dapat melebihi batas tersebut. Endpoint mengembalikan 501 bila Azure Blob tidak aktif. URL blob tanpa SAS dan SAS yang sudah kedaluwarsa ditolak Azure Storage. Skenario pembuktiannya ada di `scripts/uji-cv-sas.sh`.
+
+```json
+{
+  "application_id": 1,
+  "url": "https://<akun>.blob.core.windows.net/cv-pelamar/<uuid>.pdf?se=...&sp=r&spr=https&sr=b&sig=...",
+  "expires_at": "2026-12-14T11:44:08Z",
+  "valid_minutes": 15
+}
+```
+
 
 
 ## 5. Pengelolaan Status Lamaran
