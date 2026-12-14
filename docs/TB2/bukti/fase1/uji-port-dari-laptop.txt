@@ -1,0 +1,10 @@
+ComputerName   RemotePort TcpTestSucceeded
+------------   ---------- ----------------
+IP-VM         80             True
+
+
+
+
+ComputerName   RemotePort TcpTestSucceeded
+------------   ---------- ----------------
+IP-VM       5432            False

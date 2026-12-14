@@ -1,0 +1,3 @@
+mulai az vm create: 2026-12-14 12:37:29 UTC
+selesai az vm create: 2026-12-14 12:38:41 UTC
+setup selesai: 2026-12-14 12:40:16 UTC

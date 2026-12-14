@@ -1,0 +1,20 @@
+==> Uji setelah restart VM 2026-12-14 12:43:02 UTC
+boot_id sebelum: boot-d0e92f...
+boot_id sesudah: boot-155e3e...
+boot terakhir  : 2026-12-14 12:42:31
+docker.service : enabled, active
+GET http://127.0.0.1/health -> {"status":"ok","database":"ok"}
+NAME               IMAGE                           COMMAND                  SERVICE   CREATED              STATUS                    PORTS
+kerjayuk-api-1     garda05/kerjayuk-api:latest     "uvicorn app.main:ap…"   api       About a minute ago   Up 20 seconds (healthy)   8000/tcp
+kerjayuk-db-1      postgres:16-alpine              "docker-entrypoint.s…"   db        About a minute ago   Up 20 seconds (healthy)   5432/tcp
+kerjayuk-nginx-1   garda05/kerjayuk-nginx:latest   "/docker-entrypoint.…"   nginx     About a minute ago   Up 20 seconds (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp
+/kerjayuk-api-1 dimulai otomatis pada 2026-12-14T12:42:42.898961585Z
+/kerjayuk-db-1 dimulai otomatis pada 2026-12-14T12:42:42.966333922Z
+/kerjayuk-nginx-1 dimulai otomatis pada 2026-12-14T12:42:42.959246284Z
+
+==> Memeriksa data penanda dari sebelum restart
+PostgreSQL: lowongan id=6 "Lowongan uji reboot 20261214124139" ada
+PostgreSQL: lamaran id=2 dengan CV CV-uji.pdf ada
+Volume CV: /data/cv/CV-uji.pdf SHA-256 059b54760701e36f113a32000c3a5bb4e156cd6fd9774937e2e54e7d9bcceded (sama dengan saat unggah)
+
+LULUS: VM di-restart, ketiga container hidup otomatis dan data tetap ada (2026-12-14 12:43:03 UTC)

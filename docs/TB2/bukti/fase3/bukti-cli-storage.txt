@@ -1,0 +1,37 @@
+# Bukti CLI Fase 3 — K09 KerjaYuk (diambil 14 Dec 2026 19:25:22 WIB)
+
+## Storage account stk09kerjayuk
+{
+  "allowBlobPublicAccess": false,
+  "blobEndpoint": "<URL blob disamarkan>
+  "httpsOnly": true,
+  "kind": "StorageV2",
+  "location": "indonesiacentral",
+  "minTls": "TLS1_2",
+  "name": "stk09kerjayuk",
+  "sku": "Standard_LRS",
+  "tags": {
+    "kelompok": "K09",
+    "matakuliah": "komputasi-awan"
+  }
+}
+
+## Container cv-pelamar (akses publik)
+{
+  "lastModified": "2026-12-14T12:22:06+00:00",
+  "name": "cv-pelamar",
+  "publicAccess": "None"
+}
+
+## App Settings web-k09-kerjayuk (nilai rahasia disamarkan)
+POSTGRES_HOST                      = <host-db>
+POSTGRES_PORT                      = 5432
+POSTGRES_DB                        = kerjayuk
+POSTGRES_USER                      = <admin-db>
+POSTGRES_PASSWORD                  = ***DISAMARKAN***
+PGSSLMODE                          = require
+CV_STORAGE_PATH                    = /home/data/cv
+SCM_DO_BUILD_DURING_DEPLOYMENT     = true
+AZURE_STORAGE_CONNECTION_STRING    = ***DISAMARKAN***
+AZURE_STORAGE_CV_CONTAINER         = cv-pelamar
+CV_SAS_MINUTES                     = 15

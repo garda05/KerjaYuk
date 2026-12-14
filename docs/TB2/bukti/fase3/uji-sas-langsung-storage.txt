@@ -1,0 +1,16 @@
+[19:26:16 WIB] Upload blob sintetis: <URL blob disamarkan> (50 byte)
+[19:26:16 WIB] A. Tanpa SAS          : HTTP 409 x-ms-error-code=- | <?xml version="1.0" encoding="utf-8"?><Error><Code>PublicAccessNotPermitted</Code><Message>Public access is not permitted on this storage account.
+[19:26:16 WIB] B. SAS 15 menit       : HTTP 200 | SHA-256 cocok=True | kedaluwarsa 19:41:16 WIB
+            URL: <URL blob disamarkan>
+[19:26:17 WIB] C. SAS sig diubah     : HTTP 403 x-ms-error-code=AuthenticationFailed | <?xml version="1.0" encoding="utf-8"?><Error><Code>AuthenticationFailed</Code><Message>Server failed to authenticate the request. Make sure the value of Authori
+[19:26:17 WIB] D1. SAS 1 menit (baru): HTTP 200 | kedaluwarsa 19:27:17 WIB
+[19:26:17 WIB]     menunggu 75 detik sampai lewat masa berlaku ...
+[19:27:32 WIB] D2. SAS 1 menit (habis): HTTP 403 x-ms-error-code=AuthenticationFailed | Signature not valid in the specified time frame: Start [Mon, 14 Dec 2026 12:21:17 GMT] - Expiry [Mon, 14 Dec 2026 12:27:17 GMT] - Current [Mon, 14 Dec 2026 12:27:20 GMT]
+[19:27:32 WIB] Blob uji dihapus.
+
+Ringkasan:
+  A. Tanpa SAS                       HTTP 409  -                      LULUS
+  B. SAS 15 menit                    HTTP 200  -                      LULUS
+  C. Tanda tangan diubah             HTTP 403  AuthenticationFailed   LULUS
+  D1. SAS 1 menit, sebelum habis     HTTP 200  -                      LULUS
+  D2. SAS 1 menit, sesudah habis     HTTP 403  AuthenticationFailed   LULUS

@@ -1,0 +1,38 @@
+==> Uji CV Blob privat + SAS dimulai 2026-12-14 12:30:08 UTC terhadap https://web-k09-kerjayuk.azurewebsites.net
+{"status":"ok","database":"ok"}
+
+==> 1. Membuat lowongan dan mengirim lamaran ber-CV PDF
+Lamaran id=2, blob CV-uji.pdf, SHA-256 916ab7e91856a9c529e4df34185170334b46520c98426b70b473e4061ac8a542
+
+==> 2. SAS URL konfigurasi produksi (default CV_SAS_MINUTES)
+valid_minutes=15, expires_at=2026-12-14T12:44:57Z
+GET <URL blob disamarkan>
+    -> HTTP 200
+    Isi unduhan identik dengan CV yang diunggah (SHA-256 sama)
+
+==> 3. URL blob tanpa SAS (akses anonim)
+GET <URL blob disamarkan>
+    -> HTTP 409
+
+==> 4. SAS dengan signature diubah
+GET <URL blob disamarkan>
+    -> HTTP 403 AuthenticationFailed
+
+==> 5. SAS 1 menit untuk bukti kedaluwarsa
+expires_at=2026-12-14T12:30:59Z (sekarang 2026-12-14 12:30:11 UTC)
+GET <URL blob disamarkan>
+    -> HTTP 200
+Menunggu 62 detik sampai SAS lewat kedaluwarsa...
+Sekarang 2026-12-14 12:31:13 UTC, SAS yang SAMA diakses lagi:
+GET <URL blob disamarkan>
+    -> HTTP 403 AuthenticationFailed
+Signature not valid in the specified time frame: Start [Mon, 14 Dec 2026 12:24:59 GMT] - Expiry [Mon, 14 Dec 2026 12:30:59 GMT] - Current [Mon, 14 Dec 2026 12:31:02 GMT]
+
+==> Ringkasan 2026-12-14 12:31:14 UTC
+SAS valid (15 menit)                             HTTP 200  -                          LULUS: CV terunduh
+Tanpa SAS (anonim)                               HTTP 409  -                          LULUS: ditolak
+Signature diubah                                 HTTP 403  AuthenticationFailed       LULUS: ditolak
+SAS 1 menit, sebelum kedaluwarsa                 HTTP 200  -                          LULUS: CV terunduh
+SAS 1 menit, setelah kedaluwarsa                 HTTP 403  AuthenticationFailed       LULUS: ditolak
+
+LULUS: CV tersimpan di Blob privat dan hanya bisa diunduh lewat SAS yang masih berlaku.

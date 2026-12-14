@@ -1,0 +1,23 @@
+==> Persiapan uji restart VM 2026-12-14 12:41:39 UTC di vm-k09-kerjayuk
+GET http://127.0.0.1/health -> {"status":"ok","database":"ok"}
+Dibuat: perusahaan id=5, lowongan id=6, lamaran id=2, CV CV-uji.pdf (SHA-256 059b54760701e36f113a32000c3a5bb4e156cd6fd9774937e2e54e7d9bcceded)
+PostgreSQL: lowongan id=6 "Lowongan uji reboot 20261214124139" ada
+PostgreSQL: lamaran id=2 dengan CV CV-uji.pdf ada
+Volume CV: /data/cv/CV-uji.pdf SHA-256 059b54760701e36f113a32000c3a5bb4e156cd6fd9774937e2e54e7d9bcceded (sama dengan saat unggah)
+
+==> Kondisi sebelum restart
+boot_id      : boot-d0e92f...
+boot terakhir: 2026-12-14 12:37:57
+docker.service enabled: enabled
+NAME               IMAGE                           COMMAND                  SERVICE   CREATED          STATUS                            PORTS
+kerjayuk-api-1     garda05/kerjayuk-api:latest     "uvicorn app.main:ap…"   api       16 seconds ago   Up 10 seconds (healthy)           8000/tcp
+kerjayuk-db-1      postgres:16-alpine              "docker-entrypoint.s…"   db        16 seconds ago   Up 16 seconds (healthy)           5432/tcp
+kerjayuk-nginx-1   garda05/kerjayuk-nginx:latest   "/docker-entrypoint.…"   nginx     16 seconds ago   Up 4 seconds (health: starting)   0.0.0.0:80->80/tcp, [::]:80->80/tcp
+/kerjayuk-api-1 restart=unless-stopped started=2026-12-14T12:41:29.511333117Z
+/kerjayuk-db-1 restart=unless-stopped started=2026-12-14T12:41:23.80580888Z
+/kerjayuk-nginx-1 restart=unless-stopped started=2026-12-14T12:41:35.26003361Z
+
+Sekarang restart VM dari Azure (jangan jalankan perintah docker apa pun setelahnya):
+  Portal      : vm-k09-kerjayuk -> Restart
+  Cloud Shell : az vm restart -g rg-k09-kerjayuk -n vm-k09-kerjayuk
+Setelah VM menyala, SSH lagi lalu jalankan: bash ~/test-iaas.sh after-reboot

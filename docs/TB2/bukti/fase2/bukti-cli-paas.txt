@@ -1,0 +1,51 @@
+# Bukti CLI Fase 2 (PaaS) K09 KerjaYuk — diambil 14 Dec 2026 12:19 WIB
+
+$ az resource list -g rg-k09-kerjayuk (nama, tipe, region, tag)
+Nama                   Tipe                                              Region            Kelompok    Matakuliah
+---------------------  ------------------------------------------------  ----------------  ----------  --------------
+db-k09-kerjayuk        Microsoft.DBforPostgreSQL/flexibleServers         indonesiacentral  K09         komputasi-awan
+asp-k09-kerjayuk       Microsoft.Web/serverFarms                         indonesiacentral  K09         komputasi-awan
+web-k09-kerjayuk       Microsoft.Web/sites                               indonesiacentral  K09         komputasi-awan
+oidc-msi-k09-kerjayuk  Microsoft.ManagedIdentity/userAssignedIdentities  indonesiacentral  K09         komputasi-awan
+
+$ az appservice plan show -n asp-k09-kerjayuk
+Nama              SKU    Tier    Linux    Region
+----------------  -----  ------  -------  -----------------
+asp-k09-kerjayuk  F1     Free    True     Indonesia Central
+
+$ az webapp show/config show -n web-k09-kerjayuk
+Nama              Host                                Status    HttpsOnly
+----------------  ----------------------------------  --------  -----------
+web-k09-kerjayuk  web-k09-kerjayuk.azurewebsites.net  Running   True
+Runtime      Startup                                                    FTPS      TLS
+-----------  ---------------------------------------------------------  --------  -----
+PYTHON|3.12  python -m uvicorn app.main:app --host 0.0.0.0 --port 8000  Disabled  1.2
+
+$ az webapp config appsettings list (password disamarkan)
+Nama                            Isi
+------------------------------  -------------------------------------------
+POSTGRES_HOST                   <host-db>
+POSTGRES_PORT                   5432
+POSTGRES_DB                     kerjayuk
+POSTGRES_USER                   <admin-db>
+POSTGRES_PASSWORD               <disamarkan>
+PGSSLMODE                       require
+CV_STORAGE_PATH                 /home/data/cv
+SCM_DO_BUILD_DURING_DEPLOYMENT  true
+
+$ az webapp deployment source show (Deployment Center)
+Repo                                 Branch    GitHubActions
+-----------------------------------  --------  ---------------
+https://github.com/garda05/KerjaYuk  main      True
+
+$ az postgres flexible-server show -n db-k09-kerjayuk
+Nama             Status    Versi    SKU            Tier       StorageGB    HA        Host
+---------------  --------  -------  -------------  ---------  -----------  --------  -------------------------------------------
+db-k09-kerjayuk  Ready     16       Standard_B1ms  Burstable  32           Disabled  <host-db>
+
+$ az postgres flexible-server firewall-rule list (hanya layanan Azure)
+Rule                                                                 Mulai    Akhir
+-------------------------------------------------------------------  -------  -------
+<rule layanan Azure>                                                 0.0.0.0  0.0.0.0
+
+$ require_secure_transport = on

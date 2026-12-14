@@ -1,0 +1,64 @@
+==> Uji persistensi dimulai 2026-12-14 12:41:18 UTC di vm-k09-kerjayuk
+GET http://127.0.0.1/health -> {"status":"ok","database":"ok"}
+Dibuat: perusahaan id=4, lowongan id=5, lamaran id=1, CV CV-uji.pdf (SHA-256 2393168e049ec6bdb61a09bc68e0c13e487b1ea5b4fd1b19a845eaa1ab0cf29e)
+PostgreSQL: lowongan id=5 "Lowongan uji persist 20261214124118" ada
+PostgreSQL: lamaran id=1 dengan CV CV-uji.pdf ada
+Volume CV: /data/cv/CV-uji.pdf SHA-256 2393168e049ec6bdb61a09bc68e0c13e487b1ea5b4fd1b19a845eaa1ab0cf29e (sama dengan saat unggah)
+
+==> docker compose down (tanpa -v, named volume dipertahankan)
+ Container kerjayuk-nginx-1 Stopping
+ Container kerjayuk-nginx-1 Stopped
+ Container kerjayuk-nginx-1 Removing
+ Container kerjayuk-nginx-1 Removed
+ Container kerjayuk-api-1 Stopping
+ Container kerjayuk-api-1 Stopped
+ Container kerjayuk-api-1 Removing
+ Container kerjayuk-api-1 Removed
+ Container kerjayuk-db-1 Stopping
+ Container kerjayuk-db-1 Stopped
+ Container kerjayuk-db-1 Removing
+ Container kerjayuk-db-1 Removed
+ Network kerjayuk_default Removing
+ Network kerjayuk_backend Removing
+ Network kerjayuk_default Removed
+ Network kerjayuk_backend Removed
+Container tersisa:
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+Volume tersisa:
+DRIVER    VOLUME NAME
+local     kerjayuk_cv_data_volume
+local     kerjayuk_postgres_data
+
+==> docker compose up -d
+ Network kerjayuk_backend Creating
+ Network kerjayuk_default Creating
+ Network kerjayuk_backend Created
+ Container kerjayuk-db-1 Creating
+ Network kerjayuk_default Created
+ Container kerjayuk-db-1 Created
+ Container kerjayuk-api-1 Creating
+ Container kerjayuk-api-1 Created
+ Container kerjayuk-nginx-1 Creating
+ Container kerjayuk-nginx-1 Created
+ Container kerjayuk-db-1 Starting
+ Container kerjayuk-db-1 Started
+ Container kerjayuk-db-1 Waiting
+ Container kerjayuk-db-1 Healthy
+ Container kerjayuk-api-1 Starting
+ Container kerjayuk-api-1 Started
+ Container kerjayuk-api-1 Waiting
+ Container kerjayuk-api-1 Healthy
+ Container kerjayuk-nginx-1 Starting
+ Container kerjayuk-nginx-1 Started
+GET http://127.0.0.1/health -> {"status":"ok","database":"ok"}
+NAME               IMAGE                           COMMAND                  SERVICE   CREATED          STATUS                            PORTS
+kerjayuk-api-1     garda05/kerjayuk-api:latest     "uvicorn app.main:ap…"   api       15 seconds ago   Up 9 seconds (healthy)            8000/tcp
+kerjayuk-db-1      postgres:16-alpine              "docker-entrypoint.s…"   db        15 seconds ago   Up 14 seconds (healthy)           5432/tcp
+kerjayuk-nginx-1   garda05/kerjayuk-nginx:latest   "/docker-entrypoint.…"   nginx     15 seconds ago   Up 3 seconds (health: starting)   0.0.0.0:80->80/tcp, [::]:80->80/tcp
+
+==> Memeriksa data setelah down -> up -d
+PostgreSQL: lowongan id=5 "Lowongan uji persist 20261214124118" ada
+PostgreSQL: lamaran id=1 dengan CV CV-uji.pdf ada
+Volume CV: /data/cv/CV-uji.pdf SHA-256 2393168e049ec6bdb61a09bc68e0c13e487b1ea5b4fd1b19a845eaa1ab0cf29e (sama dengan saat unggah)
+
+LULUS: data PostgreSQL dan file CV tetap ada setelah docker compose down lalu up -d (2026-12-14 12:41:38 UTC)

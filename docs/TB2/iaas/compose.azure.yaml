@@ -1,0 +1,10 @@
+# Override jalur IaaS TB2 (Azure VM). Dipakai bersama compose.yaml + compose.deploy.yaml
+# lewat COMPOSE_FILE di .env, sehingga cukup menjalankan `docker compose pull && docker compose up -d`.
+#
+# - api dan nginx: image Docker Hub hasil pipeline TB1 (diatur compose.deploy.yaml, build di-reset).
+# - db: tanpa port host, hanya di network internal "backend" (compose.deploy.yaml).
+# - nginx: satu-satunya port host, dibuka ke publik agar aplikasi bisa diakses di http://<IP_PUBLIK_VM>.
+services:
+  nginx:
+    ports: !override
+      - "${HTTP_PORT:-80}:80"

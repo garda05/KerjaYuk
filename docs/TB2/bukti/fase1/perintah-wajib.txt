@@ -1,0 +1,45 @@
++ cd /opt/kerjayuk
++ docker compose pull
+ Image garda05/kerjayuk-api:latest Pulling
+ Image postgres:16-alpine Pulling
+ Image garda05/kerjayuk-nginx:latest Pulling
+ Image garda05/kerjayuk-api:latest Pulled
+ Image garda05/kerjayuk-nginx:latest Pulled
+ Image postgres:16-alpine Pulled
++ docker compose up -d
+ Container kerjayuk-nginx-1 Running
+ Container kerjayuk-api-1 Running
+ Container kerjayuk-db-1 Running
+ Container kerjayuk-db-1 Waiting
+ Container kerjayuk-db-1 Healthy
+ Container kerjayuk-api-1 Waiting
+ Container kerjayuk-api-1 Healthy
++ docker compose ps
+NAME               IMAGE                           COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+kerjayuk-api-1     garda05/kerjayuk-api:latest     "uvicorn app.main:ap…"   api       28 seconds ago   Up 22 seconds (healthy)   8000/tcp
+kerjayuk-db-1      postgres:16-alpine              "docker-entrypoint.s…"   db        29 seconds ago   Up 27 seconds (healthy)   5432/tcp
+kerjayuk-nginx-1   garda05/kerjayuk-nginx:latest   "/docker-entrypoint.…"   nginx     28 seconds ago   Up 16 seconds (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp
++ docker compose images
+CONTAINER           REPOSITORY               TAG                 PLATFORM            IMAGE ID            SIZE                CREATED
+kerjayuk-api-1      garda05/kerjayuk-api     latest              linux/amd64         4502c534b9bc        290MB               13 days ago
+kerjayuk-db-1       postgres                 16-alpine           linux/amd64         38fc304aa5b1        435MB               6 days ago
+kerjayuk-nginx-1    garda05/kerjayuk-nginx   latest              linux/amd64         b8bfb9185d87        101MB               2 weeks ago
++ curl -si http://127.0.0.1/health
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 14 Dec 2026 12:40:18 GMT
+Content-Type: application/json
+Content-Length: 31
+Connection: keep-alive
+
+{"status":"ok","database":"ok"}+ sudo ss -tlnp
++ grep -E ':(22|80|443|5432)\b'
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=1460,fd=3),("systemd",pid=1,fd=181))
+LISTEN 0      4096         0.0.0.0:80        0.0.0.0:*    users:(("docker-proxy",pid=3674,fd=8))
+LISTEN 0      4096            [::]:22           [::]:*    users:(("sshd",pid=1460,fd=4),("systemd",pid=1,fd=183))
+LISTEN 0      4096            [::]:80           [::]:*    users:(("docker-proxy",pid=3679,fd=8))
++ swapon --show
+NAME      TYPE SIZE  USED PRIO
+/swapfile file   2G 39.3M   -1
++ systemctl is-enabled docker
+enabled

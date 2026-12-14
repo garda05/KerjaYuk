@@ -1,0 +1,23 @@
+# Penghematan malam 14 Des 2026 — dijalankan 12:49:48 UTC
+
+$ az vm deallocate -g rg-k09-kerjayuk -n vm-k09-kerjayuk
+selesai 12:50:22 UTC
+
+$ az postgres flexible-server stop -g rg-k09-kerjayuk -n db-k09-kerjayuk
+selesai 12:52:26 UTC
+
+## Status
+VM               Status
+---------------  --------------
+vm-k09-kerjayuk  VM deallocated
+Server           Status    Tier
+---------------  --------  -------------
+db-k09-kerjayuk  Stopped   Standard_B1ms
+IP              Alokasi
+--------------  ---------
+IP-VM  Static
+
+## Budget
+Nama                 Jumlah    Periode    Mulai                 Selesai
+-------------------  --------  ---------  --------------------  --------------------
+budget-k09-kerjayuk  10.0      Monthly    2026-12-01T00:00:00Z  2027-03-31T00:00:00Z
