@@ -165,3 +165,12 @@ def test_application_status_must_follow_allowed_transitions(client, create_job):
     assert reviewed.status_code == 200
     assert accepted.status_code == 200
     assert accepted.json()["status"] == "DITERIMA"
+
+
+def test_frontend_is_served_without_nginx_and_api_routes_still_win(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "KerjaYuk" in page.text
+    assert client.get("/app.js").status_code == 200
+    assert client.get("/health").json()["status"] == "ok"
+    assert client.get("/docs").status_code == 200

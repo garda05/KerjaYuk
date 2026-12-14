@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -33,3 +35,10 @@ def health():
     except SQLAlchemyError as exc:
         raise HTTPException(status_code=503, detail="Database tidak tersedia") from exc
     return {"status": "ok", "database": "ok"}
+
+
+# App Service (Publish: Code) tidak memiliki Nginx, sehingga FastAPI ikut menyajikan frontend web/.
+# Image Docker API tidak menyalin web/, sehingga di VM frontend tetap disajikan oleh container Nginx.
+WEB_DIR = Path(__file__).resolve().parents[1] / "web"
+if WEB_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
